@@ -68,6 +68,7 @@ import {
 } from "./scale_api.ts";
 import { chosenScreens, type ScreenChoice } from "./screens.ts";
 import { saveSetting, setting } from "./settings.ts";
+import { USER_PROFILE_LIMITS } from "./user_profile_limits.ts";
 import { cmToFeet, feetToCm, kgToPounds, poundsToKg } from "./units.ts";
 import {
   WEBHOOK_LAST_SETTING,
@@ -1453,10 +1454,20 @@ function parsedUser(form: FormData): {
     throw new Error("Enter a name of up to 100 characters");
   if (!SHORT.test(short))
     throw new Error("Short name must be one to three letters or digits");
-  if (!(height >= 80 && height <= 250))
-    throw new Error("Height must be between 80 and 250 cm");
-  if (!(age >= 1 && age <= 120))
-    throw new Error("Age must be between 1 and 120 years");
+  if (
+    height < USER_PROFILE_LIMITS.heightCm.min ||
+    height > USER_PROFILE_LIMITS.heightCm.max
+  )
+    throw new Error(
+      `Height must be between ${USER_PROFILE_LIMITS.heightCm.min} and ${USER_PROFILE_LIMITS.heightCm.max} cm`,
+    );
+  if (
+    age < USER_PROFILE_LIMITS.ageYears.min ||
+    age > USER_PROFILE_LIMITS.ageYears.max
+  )
+    throw new Error(
+      `Age must be between ${USER_PROFILE_LIMITS.ageYears.min} and ${USER_PROFILE_LIMITS.ageYears.max} years`,
+    );
   if (!(weight >= 2 && weight <= 500))
     throw new Error("Recognition weight must be between 2 and 500 kg");
   if (

@@ -1137,12 +1137,20 @@ test("a WBS06 user limit counts seed people that were not imported", async () =>
       translateMessage("Enter a date of birth or an age", "de"),
       "Gib ein Geburtsdatum oder ein Alter an",
     );
-    const tooShort = await post("/users", { ...user("Ann"), height_cm: "50" });
+    const tooShort = await post("/users", { ...user("Ann"), height_cm: "0" });
     assert.equal(
       new URL(tooShort.headers.get("location")!, "https://local.test").searchParams.get("notice"),
-      "Height must be between 80 and 250 cm",
+      "Height must be between 1 and 250 cm",
     );
-    assert.equal((await post("/users", user("Alice"))).status, 303);
+    const tooYoung = await post("/users", { ...user("Ann"), age_years: "-0.1" });
+    assert.equal(
+      new URL(tooYoung.headers.get("location")!, "https://local.test").searchParams.get("notice"),
+      "Age must be between 0 and 120 years",
+    );
+    assert.equal(
+      (await post("/users", { ...user("Alice"), height_cm: "1", age_years: "0" })).status,
+      303,
+    );
     const rejected = await post("/users", user("Bob"));
     assert.match(
       new URL(rejected.headers.get("location")!, "https://local.test").searchParams.get("notice")!,
@@ -1380,6 +1388,8 @@ test("US and UK units show and accept heights in feet and inches", async () => {
     assert.match(cmView, /181 cm/);
     // The edit form offers a single centimetres input by default.
     assert.match(cmView, /name="height_cm"/);
+    assert.match(cmView, /name="height_cm" type="number" step="1" min="1" max="250"/);
+    assert.match(cmView, /name="age_years" type="number" step="any" min="0" max="120"/);
     assert.doesNotMatch(cmView, /name="height_ft"/);
 
     // US units switch weights and heights together.
