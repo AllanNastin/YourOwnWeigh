@@ -1044,10 +1044,10 @@ function parseCapture(raw: string): Capture {
       ![user.ht, user.agt, user.wt].every(
         (value) => typeof value === "number" && Number.isFinite(value),
       ) ||
-      user.ht < 0.8 ||
-      user.ht > 2.5 ||
-      user.agt < 1 ||
-      user.agt > 120 ||
+      user.ht < USER_PROFILE_LIMITS.heightCm.min / 100 ||
+      user.ht > USER_PROFILE_LIMITS.heightCm.max / 100 ||
+      user.agt < USER_PROFILE_LIMITS.ageYears.min ||
+      user.agt > USER_PROFILE_LIMITS.ageYears.max ||
       user.wt < 2 ||
       user.wt > 500
     ) {
